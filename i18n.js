@@ -1,48 +1,26 @@
-/**
- * i18n.js — ALL user-facing text lives here, and only here.
- *
- * To add a new language:
- *   1. Copy the whole `en` block below, rename the key (e.g. `ka` for Georgian).
- *   2. Translate every string/array. Keep the same keys and function shapes.
- *   3. Add the new key to `SUPPORTED_LANGS` at the bottom.
- * Nothing in index.html or app.js needs to change.
- *
- * To edit existing wording (RU or EN):
- *   Find the string below and edit it. That's it — app.js reads everything
- *   from this object, it has no hardcoded text of its own.
- */
-
 const I18N = {
 
-  // ==========================================================
-  // RUSSIAN
-  // ==========================================================
   ru: {
     htmlLang: 'ru',
     docTitle: 'Форма бронирования - SkiSchool.ge',
     dateLocale: 'ru-RU',
 
-    // Calendar
     weekStartsMonday: true,
     weekdayLabels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
     monthNames: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
                  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
     monthNamesShort: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
 
-    // Static UI text (used via data-i18n="..." in index.html)
     ui: {
       'step1.title': 'Детали занятия',
       'step2.title': 'Выберите дату и время для каждого занятия',
       'step3.title': 'Персональная информация',
-
       'tab.ski': 'Лыжи',
       'tab.snowboard': 'Сноуборд',
       'tab.kids': 'Детский клуб',
-
       'price.total': 'Итого:',
       'price.deposit': 'Предоплата 20%:',
       'price.remaining': 'Остаток к оплате:',
-
       'field.fullName.placeholder': 'ФИО *',
       'field.fullName.error': 'Пожалуйста, введите ваше полное имя',
       'field.phone.placeholder': 'Телефон (WhatsApp) *',
@@ -54,21 +32,22 @@ const I18N = {
       'field.skillLevel.error': 'Пожалуйста, выберите ваш уровень подготовки',
       'field.language.error': 'Пожалуйста, выберите предпочитаемый язык',
       'field.specialRequests.placeholder': 'Особые пожелания (необязательно)',
-
       'btn.continue': 'Продолжить',
       'btn.back': 'Назад',
-
       'payment.processing.title': 'Обработка платежа...',
       'payment.processing.message': 'Пожалуйста, подождите, пока мы обрабатываем ваш платеж.',
       'success.title': 'Бронирование подтверждено!',
       'success.message': 'Спасибо за бронирование! Ваше занятие запланировано! Будем рады видеть вас на склоне!',
-
       'timeSlots.loading': 'Проверка доступных временных слотов...',
       'timeSlots.noSlots': 'Нет свободных слотов на эту дату',
-      'timeSlots.error': 'Не удалось загрузить слоты'
+      'timeSlots.error': 'Не удалось загрузить слоты',
+      'timeSlots.selectDate': 'Сначала выберите дату',
+      'schedule.lessonLabel': 'Занятие',
+      'schedule.dateLabel': 'Дата',
+      'schedule.timeLabel': 'Время',
+      'date.error': 'Дата вне периода бронирования'
     },
 
-    // Select options: value/label pairs, built by app.js
     durationOptions: [
       { value: '2', label: 'Занятие 2 часа' },
       { value: '3', label: 'Занятие 3 часа' },
@@ -106,10 +85,8 @@ const I18N = {
       ]
     },
 
-    // Sport name as used mid-sentence ("занятие на ЛЫЖАХ")
     sportNamePrepositional: { ski: 'лыжах', snowboard: 'сноуборде', kids: 'Детский лыжный клуб' },
 
-    // Duration display text (non-kids / kids)
     durationDisplay: { '2': '2 часа', '3': '3 часа', 'full': 'Полный день' },
     kidsDurationDisplay: {
       'full': 'Детский клуб (полный день)',
@@ -122,7 +99,6 @@ const I18N = {
       'half-nolunch': 'Полдня без обеда (10:30-13:30)'
     },
 
-    // Small word-form helpers
     personWord: n => (n === 1 ? 'человек' : 'человека'),
     kidWord: n => (n === 1 ? 'ребёнок' : 'ребёнка'),
     dayWord: n => (n === 1 ? 'день' : 'дня(ей)'),
@@ -152,9 +128,7 @@ const I18N = {
       `Предоплата за бронирование - ${days} ${I18N.ru.dayWord(days)} занятие на ${sportUpper}`,
 
     emailScheduleLine: (index, dateStr, time) => `Занятие ${index + 1}: ${dateStr} в ${time}`,
-
     emailSubject: (durationText, sportName) => `Подтверждение бронирования: ${durationText} занятие на ${sportName}`,
-
     emailIntro: (durationText, sportName, participants, days) =>
       `${durationText} занятие на ${sportName} с ${participants} ${I18N.ru.personInstrumentalWord(participants)} на ${days} ${I18N.ru.dayWord(days)}`,
 
@@ -197,9 +171,6 @@ const I18N = {
     }
   },
 
-  // ==========================================================
-  // ENGLISH
-  // ==========================================================
   en: {
     htmlLang: 'en',
     docTitle: 'Booking Form - SkiSchool.ge',
@@ -215,15 +186,12 @@ const I18N = {
       'step1.title': 'Lesson Details',
       'step2.title': 'Select Date & Time for Each Lesson',
       'step3.title': 'Personal Information',
-
       'tab.ski': 'Ski',
       'tab.snowboard': 'Snowboard',
       'tab.kids': 'Kids Ski Club',
-
       'price.total': 'Total:',
       'price.deposit': '20% deposit:',
       'price.remaining': 'Remaining balance:',
-
       'field.fullName.placeholder': 'Full Name *',
       'field.fullName.error': 'Please enter your full name',
       'field.phone.placeholder': 'Phone (WhatsApp) *',
@@ -235,18 +203,20 @@ const I18N = {
       'field.skillLevel.error': 'Please select your skill level',
       'field.language.error': 'Please select your preferred language',
       'field.specialRequests.placeholder': 'Special Requests (Optional)',
-
       'btn.continue': 'Continue',
       'btn.back': 'Back',
-
       'payment.processing.title': 'Processing Payment...',
       'payment.processing.message': 'Please wait while we process your payment.',
       'success.title': 'Booking Confirmed!',
       'success.message': "Thank you for your booking! Your lesson has been scheduled! We're excited to see you on the slopes!",
-
       'timeSlots.loading': 'Checking available time slots...',
       'timeSlots.noSlots': 'No available slots for this date',
-      'timeSlots.error': 'Failed to load time slots'
+      'timeSlots.error': 'Failed to load time slots',
+      'timeSlots.selectDate': 'Select a date first',
+      'schedule.lessonLabel': 'Lesson',
+      'schedule.dateLabel': 'Date',
+      'schedule.timeLabel': 'Time',
+      'date.error': 'Date is outside the booking period'
     },
 
     durationOptions: [
@@ -329,9 +299,7 @@ const I18N = {
       `Booking Deposit - ${days} Day${days > 1 ? 's' : ''} ${sportUpper} Lesson`,
 
     emailScheduleLine: (index, dateStr, time) => `Lesson ${index + 1}: ${dateStr} at ${time}`,
-
     emailSubject: (durationText, sportName) => `Booking Confirmation: ${durationText} ${sportName} Lesson`,
-
     emailIntro: (durationText, sportName, participants, days) =>
       `${durationText} ${sportName} Lesson with ${participants} ${I18N.en.personInstrumentalWord(participants)} for ${days} ${days > 1 ? 'days' : 'day'}`,
 
@@ -375,6 +343,5 @@ const I18N = {
   }
 };
 
-// Add a new language code here once you've added its block above.
 const SUPPORTED_LANGS = ['ru', 'en'];
 const DEFAULT_LANG = 'en';

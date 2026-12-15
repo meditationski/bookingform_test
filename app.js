@@ -137,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     initStep1();
     updatePrices();
-    // Показываем страницу и снимаем visibility с body (исправление пустого экрана)
     document.documentElement.style.visibility = 'visible';
     document.body.style.visibility = 'visible';
 });
@@ -173,7 +172,18 @@ function formatDate(dateStr) {
     return date.toLocaleDateString(T.dateLocale, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// ============ STEP 1: LESSON + SCHEDULE ============
+function getDurationBadge() {
+    if (state.sport === 'kids') {
+        if (state.duration === 'full') return CURRENT_LANG === 'ru' ? 'ПОЛНЫЙ' : 'FULL';
+        return CURRENT_LANG === 'ru' ? 'ПОЛДНЯ' : 'HALF';
+    }
+    if (state.duration === '2') return CURRENT_LANG === 'ru' ? '2Ч' : '2H';
+    if (state.duration === '3') return CURRENT_LANG === 'ru' ? '3Ч' : '3H';
+    if (state.duration === 'full') return CURRENT_LANG === 'ru' ? 'ДЕНЬ' : 'DAY';
+    return '';
+}
+
+// ============ STEP 1 ============
 function initStep1() {
     populateSelect(document.getElementById('duration'), null, T.durationOptions, state.duration);
     populateSelect(document.getElementById('kidsDurationSelect'), null, T.kidsDurationOptions, state.duration);
@@ -184,6 +194,37 @@ function initStep1() {
 
     syncLessonsCount();
     state.currentLessonIndex = 0;
+
+    // date input min/max
+    const dateInput = document.getElementById('dateInput');
+    const start = new Date(state.bookingPeriod.startDate);
+    const end = new Date(state.bookingPeriod.endDate);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const minDate = new Date(Math.max(today.getTime(), start.getTime()));
+    dateInput.min = formatDateStr(minDate);
+    dateInput.max = formatDateStr(end);
+
+    dateInput.addEventListener('change', function() {
+        const val = this.value;
+        if (!val) {
+            state.lessons[state.currentLessonIndex].date = null;
+            state.lessons[state.currentLessonIndex].time = null;
+            renderStep1DatesList();
+            document.getElementById('timeSlots').innerHTML = `<div class="loading-message">${T.ui['timeSlots.selectDate']}</div>`;
+            return;
+        }
+        // check range
+        if (val < dateInput.min || val > dateInput.max) {
+            const err = document.getElementById('dateError');
+            err.textContent = T.ui['date.error'];
+            err.classList.add('show');
+            this.value = '';
+            return;
+        } else {
+            document.getElementById('dateError').classList.remove('show');
+        }
+        selectDateFromInput(val);
+    });
 
     const tabs = document.querySelectorAll('.tab');
     tabs.forEach(tab => {
@@ -281,13 +322,20 @@ function allLessonsComplete() {
 
 function renderStep1Picker() {
     renderStep1DatesList();
-    renderDateStrip();
+    syncDateInputWithCurrentLesson();
     const lesson = state.lessons[state.currentLessonIndex];
     if (lesson && lesson.date) {
         renderTimeSlotsForDate(lesson.date);
     } else {
-        document.getElementById('timeSlots').innerHTML = '';
+        document.getElementById('timeSlots').innerHTML = `<div class="loading-message">${T.ui['timeSlots.selectDate']}</div>`;
     }
+}
+
+function syncDateInputWithCurrentLesson() {
+    const dateInput = document.getElementById('dateInput');
+    const lesson = state.lessons[state.currentLessonIndex];
+    dateInput.value = lesson && lesson.date ? lesson.date : '';
+    document.getElementById('dateError').classList.remove('show');
 }
 
 function renderStep1DatesList() {
@@ -313,49 +361,19 @@ function renderStep1DatesList() {
 function selectLessonDay(index) {
     state.currentLessonIndex = index;
     renderStep1DatesList();
-    renderDateStrip();
+    syncDateInputWithCurrentLesson();
     const lesson = state.lessons[index];
     if (lesson.date) {
         renderTimeSlotsForDate(lesson.date);
     } else {
-        document.getElementById('timeSlots').innerHTML = '';
+        document.getElementById('timeSlots').innerHTML = `<div class="loading-message">${T.ui['timeSlots.selectDate']}</div>`;
     }
 }
 
-function renderDateStrip() {
-    const strip = document.getElementById('dateStrip');
-    strip.innerHTML = '';
-    const lesson = state.lessons[state.currentLessonIndex];
-    if (!lesson) return;
-
-    const start = new Date(state.bookingPeriod.startDate); start.setHours(0,0,0,0);
-    const end = new Date(state.bookingPeriod.endDate); end.setHours(0,0,0,0);
-    const today = new Date(); today.setHours(0,0,0,0);
-    let cursor = new Date(Math.max(today.getTime(), start.getTime()));
-    cursor.setHours(0,0,0,0);
-
-    let count = 0;
-    while (cursor <= end && count < 14) {
-        const dateStr = formatDateStr(cursor);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'date-chip';
-        btn.textContent = `${cursor.getDate()} ${T.monthNamesShort[cursor.getMonth()]}`;
-        if (lesson.date === dateStr) btn.classList.add('selected');
-        const usedByOther = state.lessons.some((l, idx) => idx !== state.currentLessonIndex && l.date === dateStr);
-        if (usedByOther) btn.classList.add('used');
-        btn.addEventListener('click', () => selectDateInStrip(dateStr));
-        strip.appendChild(btn);
-        cursor.setDate(cursor.getDate() + 1);
-        count++;
-    }
-}
-
-async function selectDateInStrip(dateStr) {
+async function selectDateFromInput(dateStr) {
     state.lessons[state.currentLessonIndex].date = dateStr;
     state.lessons[state.currentLessonIndex].time = null;
     renderStep1DatesList();
-    renderDateStrip();
     await renderTimeSlotsForDate(dateStr);
 }
 
@@ -367,16 +385,32 @@ async function renderTimeSlotsForDate(dateStr) {
         const allSlots = state.getTimeSlots();
         const lesson = state.lessons[state.currentLessonIndex];
         const freeSlots = allSlots.filter(slot => availableSlots.includes(slot));
+
         if (freeSlots.length === 0) {
             container.innerHTML = `<div class="loading-message">${T.ui['timeSlots.noSlots']}</div>`;
             return;
         }
+
         container.innerHTML = '';
+        const badgeText = getDurationBadge();
+
         freeSlots.forEach(time => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'time-slot';
-            btn.textContent = time;
+
+            const timeEl = document.createElement('span');
+            timeEl.className = 'time-slot-time';
+            timeEl.textContent = time;
+            btn.appendChild(timeEl);
+
+            if (badgeText) {
+                const badgeEl = document.createElement('span');
+                badgeEl.className = 'time-slot-badge';
+                badgeEl.textContent = badgeText;
+                btn.appendChild(badgeEl);
+            }
+
             if (!isTimeSlotAvailable(time, state.currentLessonIndex)) {
                 btn.classList.add('disabled');
                 btn.disabled = true;
@@ -517,7 +551,7 @@ function updateSummary() {
     });
 }
 
-// ============ STEP 2: PERSONAL INFO ============
+// ============ STEP 2 ============
 function initStep2() {
     updateStep2Fields();
     document.getElementById('backToStep1').onclick = function() { showStep('step1'); };

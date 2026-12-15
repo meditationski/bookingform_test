@@ -6,7 +6,8 @@
     <title>Booking Form - SkiSchool.ge</title>
     <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
@@ -40,9 +41,23 @@
                 </div>
 
                 <div class="schedule-picker">
-                    <div class="summary-dates-list" id="step1DatesList"></div>
-                    <div class="date-strip" id="dateStrip"></div>
-                    <div class="time-slots-compact" id="timeSlots"></div>
+
+                    <div class="schedule-block">
+                        <div class="schedule-label" data-i18n="schedule.lessonLabel">Занятие</div>
+                        <div class="summary-dates-list" id="step1DatesList"></div>
+                    </div>
+
+                    <div class="schedule-block">
+                        <div class="schedule-label" data-i18n="schedule.dateLabel">Дата</div>
+                        <input type="date" id="dateInput" class="date-input">
+                        <div class="date-error" id="dateError"></div>
+                    </div>
+
+                    <div class="schedule-block">
+                        <div class="schedule-label" data-i18n="schedule.timeLabel">Время</div>
+                        <div class="time-slots-compact" id="timeSlots"></div>
+                    </div>
+
                 </div>
             </div>
 
