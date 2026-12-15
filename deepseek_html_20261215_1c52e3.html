@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Form - SkiSchool.ge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- ЗАМЕНИТЕ client-id -->
+    <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
+</head>
+<body style="visibility: hidden;">
+<div class="container">
+
+    <!-- ============ STEP 1: LESSON + SCHEDULE ============ -->
+    <div id="step1" class="form-section active">
+        <h2 class="subsection-title" data-i18n="step1.title">Детали занятия</h2>
+
+        <div class="tabs">
+            <button class="tab active" data-sport="ski" data-i18n="tab.ski">Лыжи</button>
+            <button class="tab" data-sport="snowboard" data-i18n="tab.snowboard">Сноуборд</button>
+            <button class="tab" data-sport="kids" data-i18n="tab.kids">Детский клуб</button>
+        </div>
+
+        <div class="step-layout">
+            <div class="step-left">
+                <!-- inline selects -->
+                <div class="inline-selects" id="skiSnowboardFields">
+                    <div class="form-group"><select id="duration" class="custom-select"></select></div>
+                    <div class="form-group"><select id="participants" class="custom-select"></select></div>
+                    <div class="form-group"><select id="days" class="custom-select"></select></div>
+                </div>
+                <div class="inline-selects" id="kidsFields" style="display:none;">
+                    <div class="form-group"><select id="kidsDurationSelect" class="custom-select"></select></div>
+                    <div class="form-group"><select id="kids" class="custom-select"></select></div>
+                    <div class="form-group"><select id="kidsDaysSlider" class="custom-select"></select></div>
+                </div>
+
+                <!-- schedule picker -->
+                <div class="schedule-picker">
+                    <div class="summary-dates-list" id="step1DatesList"></div>
+                    <div class="date-strip" id="dateStrip"></div>
+                    <div class="time-slots-compact" id="timeSlots"></div>
+                </div>
+            </div>
+
+            <div class="step-right">
+                <div class="price-card">
+                    <div class="booking-summary-compact">
+                        <div class="summary-title" id="step1SummaryTitle"></div>
+                        <div class="summary-details" id="step1SummaryDetails"></div>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label" data-i18n="price.total">Итого:</span>
+                        <span class="total-price" id="totalPrice">$0</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label" data-i18n="price.deposit">Предоплата 20%:</span>
+                        <span class="deposit-price" id="depositPrice">$0</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label" data-i18n="price.remaining">Остаток к оплате:</span>
+                        <span class="price-value" id="remainingPrice">$0</span>
+                    </div>
+                    <div class="discount-info" id="discountInfo"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-next" id="nextToStep2" data-i18n="btn.continue">Продолжить</button>
+        </div>
+    </div>
+
+    <!-- ============ STEP 2: PERSONAL INFO (был step3) ============ -->
+    <div id="step2" class="form-section">
+        <h2 class="subsection-title" data-i18n="step3.title">Персональная информация</h2>
+
+        <div class="step-layout">
+            <div class="step-left">
+                <div class="step3-form">
+                    <div class="form-group">
+                        <input type="text" id="fullName" class="form-input" data-i18n-placeholder="field.fullName.placeholder">
+                        <div class="error" id="fullNameError" data-i18n="field.fullName.error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="phone" class="form-input">
+                        <div class="error" id="phoneError" data-i18n="field.phone.error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" class="form-input" data-i18n-placeholder="field.email.placeholder">
+                        <div class="error" id="emailError" data-i18n="field.email.error"></div>
+                    </div>
+                    <div class="form-row-compact">
+                        <div class="form-group">
+                            <input type="number" id="age" class="form-input" data-i18n-placeholder="field.age.placeholder">
+                            <div class="error" id="ageError" data-i18n="field.age.error"></div>
+                        </div>
+                        <div class="form-group">
+                            <select id="skillLevel" class="custom-select"></select>
+                            <div class="error" id="skillLevelError" data-i18n="field.skillLevel.error"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <select id="language" class="custom-select"></select>
+                        <div class="error" id="languageError" data-i18n="field.language.error"></div>
+                    </div>
+                    <div class="form-group full-width">
+                        <textarea id="specialRequests" class="form-input" rows="2" data-i18n-placeholder="field.specialRequests.placeholder"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-right">
+                <div class="price-card">
+                    <div class="booking-summary-compact">
+                        <div class="summary-title" id="step2SummaryTitle"></div>
+                        <div class="summary-details" id="step2SummaryDetails"></div>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label" data-i18n="price.total">Итого:</span>
+                        <span class="total-price" id="totalPriceStep2">$0</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label" data-i18n="price.deposit">Предоплата 20%:</span>
+                        <span class="deposit-price" id="depositPriceStep2">$0</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label" data-i18n="price.remaining">Остаток к оплате:</span>
+                        <span class="price-value" id="remainingPriceStep2">$0</span>
+                    </div>
+                    <div class="discount-info" id="discountInfoStep2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-back" id="backToStep1" data-i18n="btn.back">Назад</button>
+            <div class="paypal-container">
+                <div id="paypal-button-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="paymentProcessing" class="form-section">
+        <div class="payment-processing">
+            <div class="loading-spinner"></div>
+            <h2 class="success-title" data-i18n="payment.processing.title">Обработка платежа...</h2>
+            <p class="success-message" data-i18n="payment.processing.message">Пожалуйста, подождите...</p>
+        </div>
+    </div>
+
+    <div id="successScreen" class="form-section">
+        <div class="success-screen">
+            <div class="success-icon">✓</div>
+            <h2 class="success-title" data-i18n="success.title">Бронирование подтверждено!</h2>
+            <p class="success-message" data-i18n="success.message">Спасибо за бронирование!</p>
+        </div>
+    </div>
+
+</div>
+<script src="i18n.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
