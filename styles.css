@@ -13,7 +13,7 @@
     --gradient-alt: linear-gradient(106deg, #F59A47 0%, #00A3FF 100%);
     --gradient-hover: linear-gradient(106deg, #00A3FF 0%, #FFB470 100%);
     --gradient-alt-hover: linear-gradient(106deg, #FFB470 0%, #00A3FF 100%);
-    --border-radius: 2.5em;
+    --border-radius: 100px;
     --border-radius-sm: 1.5em;
 }
 
@@ -26,10 +26,11 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 
 .subsection-title { font-size: 1.5em; font-weight: 600; color: var(--text-primary); margin-bottom: 0.75em; text-align: center; }
 
+/* ── tabs: fully pill ── */
 .tabs {
     display: flex;
     background: var(--bg-secondary);
-    border-radius: var(--border-radius-sm);
+    border-radius: 100px;
     padding: 0.25em;
     gap: 0.25em;
     overflow: hidden;
@@ -43,7 +44,7 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
     border: none;
     color: var(--text-secondary);
     font-weight: 600;
-    border-radius: 0;
+    border-radius: 100px;
     cursor: pointer;
     font-size: 1em;
     transition: all 0.3s ease;
@@ -51,57 +52,72 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 .tab.active {
     background: var(--gradient-primary);
     color: var(--text-primary);
-    border-radius: calc(var(--border-radius-sm) - 0.25em);
+    border-radius: 100px;
 }
 
-.inline-selects { display: flex; gap: 1em; align-items: flex-end; margin-bottom: 1.25em; }
-.inline-selects .form-group { flex: 1; margin-bottom: 0; }
+/* ── fields: duration on its own row, participants+days side by side ── */
+.fields-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    margin-bottom: 1em;
+}
+.fields-group > .custom-select { width: 100%; }
 
-/* ============ schedule panel ============ */
+.form-row-two {
+    display: flex;
+    gap: 1em;
+}
+.form-row-two .custom-select {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+}
+
+/* ── schedule panel ── */
 .schedule-picker {
     margin-top: 1.25em;
     background: rgba(20, 24, 30, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 24px;
-    padding: 1.75em;
+    padding: 1.5em;
     display: flex;
     flex-direction: column;
-    gap: 1.5em;
+    gap: 1.25em;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
 }
 
-.schedule-block { display: flex; flex-direction: column; }
+.lessons-stack { display: flex; flex-direction: column; gap: 0; }
 
-.schedule-label {
+.lesson-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.lesson-block + .lesson-block {
+    margin-top: 1.25em;
+    padding-top: 1.25em;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.lesson-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.lesson-num {
     font-size: 11px;
     letter-spacing: 0.4px;
     text-transform: uppercase;
     color: var(--text-muted);
     font-weight: 600;
-    margin-bottom: 10px;
 }
-
-/* lesson chips */
-.summary-dates-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.summary-date-item {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 16px;
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--text-secondary);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, color 0.2s;
-    white-space: nowrap;
+.lesson-done {
+    font-size: 12px;
+    color: var(--accent-green);
+    font-weight: 600;
 }
-.summary-date-item:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.24); }
-.summary-date-item.completed { background: rgba(0, 255, 136, 0.10); border-color: var(--accent-green); color: var(--accent-green); }
-.summary-date-item.selected { background: var(--gradient-primary); border-color: transparent; color: #fff; }
 
 /* native date input */
 .date-input {
@@ -128,15 +144,6 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
     cursor: pointer;
 }
 .date-input:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.date-error {
-    font-size: 13px;
-    color: var(--accent-red);
-    margin-top: 8px;
-    display: none;
-    font-weight: 500;
-}
-.date-error.show { display: block; }
 
 /* slot rows */
 .time-slots-compact { display: flex; flex-direction: column; gap: 8px; }
@@ -183,7 +190,7 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 }
 .time-slot.selected .time-slot-badge { background: rgba(255, 255, 255, 0.25); color: #fff; }
 
-/* ============ rest untouched ============ */
+/* ── rest of styles (unchanged except buttons now fully pill) ── */
 .custom-select, .form-input {
     width: 100%;
     padding: 1.125em 1.5em;
@@ -254,11 +261,21 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 
 .buttons { display: flex; justify-content: space-between; align-items: center; margin-top: 1.75em; padding-top: 1.75em; border-top: 0.1em solid #FFFFFF80; gap: 1em; }
 .btn {
-    border: none; border-radius: var(--border-radius);
-    padding: 1.125em 1.75em; font-size: 1em; font-weight: 600;
-    cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-    height: 3.75em; display: inline-flex; align-items: center; justify-content: center;
-    text-decoration: none; font-family: 'Inter', sans-serif; flex: 1; min-width: 0;
+    border: none;
+    border-radius: 100px;
+    padding: 1.125em 1.75em;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    height: 3.75em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    flex: 1;
+    min-width: 0;
 }
 .btn-next { background: var(--gradient-primary); color: var(--text-primary); }
 .btn-next:hover { background: var(--gradient-hover); }
@@ -268,7 +285,7 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 
 .paypal-container { display: flex; justify-content: flex-end; align-items: center; flex: 2; }
 #paypal-button-container { min-width: 200px; min-height: 55px; flex: 1; }
-.paypal-buttons { border-radius: var(--border-radius) !important; }
+.paypal-buttons { border-radius: 100px !important; }
 
 .error { font-size: 0.875em; color: #ff4757; margin-top: 0.5em; display: none; font-weight: 500; }
 .error.show { display: block; }
@@ -323,13 +340,10 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 
     .tabs { flex-wrap: wrap; padding: 0.5em; }
     .tab { flex: 1 1 calc(33.333% - 0.5em); min-width: 0; padding: 1.25em 0.75em; font-size: 0.95em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tab.active { border-radius: calc(var(--border-radius-sm) - 0.5em); }
 
-    .inline-selects { flex-direction: column; gap: 0.75em; }
-    .inline-selects .form-group { width: 100%; }
+    .form-row-two { gap: 0.5em; }
 
-    .schedule-picker { padding: 1.25em; gap: 1.25em; }
-    .summary-date-item { padding: 9px 13px; font-size: 12px; }
+    .schedule-picker { padding: 1.25em; }
     .date-input { padding: 11px 14px; font-size: 14px; }
     .time-slot { padding: 11px 14px; }
 }

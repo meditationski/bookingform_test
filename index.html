@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <!-- ЗАМЕНИТЕ client-id -->
+    <!-- ЗАМЕНИТЕ client-id на ваш PayPal Client ID -->
     <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
 </head>
 <body style="visibility: hidden;">
@@ -29,35 +29,24 @@
 
         <div class="step-layout">
             <div class="step-left">
-                <div class="inline-selects" id="skiSnowboardFields">
-                    <div class="form-group"><select id="duration" class="custom-select"></select></div>
-                    <div class="form-group"><select id="participants" class="custom-select"></select></div>
-                    <div class="form-group"><select id="days" class="custom-select"></select></div>
+                <div id="skiSnowboardFields" class="fields-group">
+                    <select id="duration" class="custom-select"></select>
+                    <div class="form-row-two">
+                        <select id="participants" class="custom-select"></select>
+                        <select id="days" class="custom-select"></select>
+                    </div>
                 </div>
-                <div class="inline-selects" id="kidsFields" style="display:none;">
-                    <div class="form-group"><select id="kidsDurationSelect" class="custom-select"></select></div>
-                    <div class="form-group"><select id="kids" class="custom-select"></select></div>
-                    <div class="form-group"><select id="kidsDaysSlider" class="custom-select"></select></div>
+
+                <div id="kidsFields" class="fields-group" style="display:none;">
+                    <select id="kidsDurationSelect" class="custom-select"></select>
+                    <div class="form-row-two">
+                        <select id="kids" class="custom-select"></select>
+                        <select id="kidsDaysSlider" class="custom-select"></select>
+                    </div>
                 </div>
 
                 <div class="schedule-picker">
-
-                    <div class="schedule-block">
-                        <div class="schedule-label" data-i18n="schedule.lessonLabel">Занятие</div>
-                        <div class="summary-dates-list" id="step1DatesList"></div>
-                    </div>
-
-                    <div class="schedule-block">
-                        <div class="schedule-label" data-i18n="schedule.dateLabel">Дата</div>
-                        <input type="date" id="dateInput" class="date-input">
-                        <div class="date-error" id="dateError"></div>
-                    </div>
-
-                    <div class="schedule-block">
-                        <div class="schedule-label" data-i18n="schedule.timeLabel">Время</div>
-                        <div class="time-slots-compact" id="timeSlots"></div>
-                    </div>
-
+                    <div class="lessons-stack" id="lessonsStack"></div>
                 </div>
             </div>
 

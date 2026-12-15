@@ -42,9 +42,6 @@ const I18N = {
       'timeSlots.noSlots': 'Нет свободных слотов на эту дату',
       'timeSlots.error': 'Не удалось загрузить слоты',
       'timeSlots.selectDate': 'Сначала выберите дату',
-      'schedule.lessonLabel': 'Занятие',
-      'schedule.dateLabel': 'Дата',
-      'schedule.timeLabel': 'Время',
       'date.error': 'Дата вне периода бронирования'
     },
 
@@ -213,9 +210,6 @@ const I18N = {
       'timeSlots.noSlots': 'No available slots for this date',
       'timeSlots.error': 'Failed to load time slots',
       'timeSlots.selectDate': 'Select a date first',
-      'schedule.lessonLabel': 'Lesson',
-      'schedule.dateLabel': 'Date',
-      'schedule.timeLabel': 'Time',
       'date.error': 'Date is outside the booking period'
     },
 
