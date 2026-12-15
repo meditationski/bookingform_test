@@ -162,10 +162,6 @@ function formatDateStr(date) {
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
 }
-function formatDateShort(dateStr) {
-    const date = new Date(dateStr + 'T00:00:00');
-    return `${date.getDate()} ${T.monthNamesShort[date.getMonth()]}`;
-}
 function formatDate(dateStr) {
     const date = new Date(dateStr + 'T00:00:00');
     return date.toLocaleDateString(T.dateLocale, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -293,24 +289,8 @@ function renderLessonsStack() {
         card.className = 'lesson-card';
         card.dataset.lessonIndex = String(idx);
 
-        const header = document.createElement('div');
-        header.className = 'lesson-card-header';
-
-        const num = document.createElement('div');
-        num.className = 'lesson-num';
-        num.textContent = T.calendar.dayLabel(lesson.number);
-        header.appendChild(num);
-
-        const done = document.createElement('div');
-        done.className = 'lesson-done';
-        done.textContent = lesson.date && lesson.time
-            ? `${formatDateShort(lesson.date)} ${lesson.time}`
-            : lesson.date
-                ? formatDateShort(lesson.date)
-                : '';
-        header.appendChild(done);
-
-        card.appendChild(header);
+        const row = document.createElement('div');
+        row.className = 'lesson-row';
 
         const dateInput = document.createElement('input');
         dateInput.type = 'date';
@@ -321,31 +301,18 @@ function renderLessonsStack() {
         dateInput.addEventListener('change', (e) => {
             onLessonDateChange(idx, e.target.value);
         });
-        card.appendChild(dateInput);
+        row.appendChild(dateInput);
 
         const timeWrap = document.createElement('div');
         timeWrap.className = 'time-select-wrap';
         timeWrap.id = `timeWrap_${idx}`;
-        card.appendChild(timeWrap);
+        row.appendChild(timeWrap);
 
+        card.appendChild(row);
         stack.appendChild(card);
 
         renderSlotsInto(timeWrap, idx);
     });
-}
-
-function updateLessonHeader(idx) {
-    const lesson = state.lessons[idx];
-    if (!lesson) return;
-    const card = document.querySelector(`.lesson-card[data-lesson-index="${idx}"]`);
-    if (!card) return;
-    const done = card.querySelector('.lesson-done');
-    if (!done) return;
-    done.textContent = lesson.date && lesson.time
-        ? `${formatDateShort(lesson.date)} ${lesson.time}`
-        : lesson.date
-            ? formatDateShort(lesson.date)
-            : '';
 }
 
 function onLessonDateChange(idx, dateStr) {
@@ -355,7 +322,6 @@ function onLessonDateChange(idx, dateStr) {
     if (!dateStr) {
         lesson.date = null;
         lesson.time = null;
-        updateLessonHeader(idx);
         const wrap = document.getElementById(`timeWrap_${idx}`);
         if (wrap) renderSlotsInto(wrap, idx);
         return;
@@ -375,7 +341,6 @@ function onLessonDateChange(idx, dateStr) {
 
     lesson.date = dateStr;
     lesson.time = null;
-    updateLessonHeader(idx);
 
     const wrap = document.getElementById(`timeWrap_${idx}`);
     if (wrap) renderSlotsInto(wrap, idx);
@@ -431,7 +396,6 @@ async function renderSlotsInto(wrap, idx) {
                 select.value = lesson.time;
             } else {
                 lesson.time = null;
-                updateLessonHeader(idx);
             }
         }
 
@@ -472,7 +436,6 @@ async function selectTimeForLesson(idx, time) {
 
     if (!time) {
         lesson.time = null;
-        updateLessonHeader(idx);
         return;
     }
 
@@ -485,7 +448,6 @@ async function selectTimeForLesson(idx, time) {
     }
 
     lesson.time = time;
-    updateLessonHeader(idx);
 
     state.lessons.forEach((l, i) => {
         if (i !== idx && l.date === lesson.date) {
