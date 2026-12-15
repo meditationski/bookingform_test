@@ -15,6 +15,9 @@
     --gradient-alt-hover: linear-gradient(106deg, #FFB470 0%, #00A3FF 100%);
     --border-radius: 100px;
     --border-radius-sm: 1.5em;
+    --field-height: 3.75em;
+    --card-pad: 1em;
+    --gap: 1em;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -58,60 +61,61 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 .fields-group {
     display: flex;
     flex-direction: column;
-    gap: 1.25em;
-    margin-bottom: 1.5em;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
 }
 .fields-group > .custom-select { width: 100%; }
 
 .form-row-two {
-    display: flex;
-    gap: 1em;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
 }
-.form-row-two .custom-select {
-    flex: 1 1 0;
-    min-width: 0;
-}
+.form-row-two > * { min-width: 0; }
 
-/* ── lessons stack: each lesson is its own card ── */
+/* ── lessons stack: subtle transparent cards like reference ── */
 .lessons-stack {
     display: flex;
     flex-direction: column;
-    gap: 1em;
+    gap: var(--gap);
 }
 
 .lesson-card {
-    background: var(--bg-secondary);
-    border: 0.1em solid var(--bg-tertiary);
-    border-radius: var(--border-radius-sm);
-    padding: 1em;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(128, 128, 128, 0.24);
+    border-radius: calc(var(--border-radius-sm) + var(--card-pad));
+    padding: var(--card-pad);
     display: flex;
     flex-direction: column;
 }
 
-/* date + time in one row */
 .lesson-row {
-    display: flex;
-    gap: 0.75em;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
     align-items: stretch;
 }
-.lesson-row .date-input,
-.lesson-row .time-select-wrap,
-.lesson-row .custom-select {
-    flex: 1 1 0;
-    min-width: 0;
-}
+.lesson-row > * { min-width: 0; }
+.time-select-wrap { width: 100%; }
+.time-select-wrap .custom-select { width: 100%; }
 
-/* date-input — pixel-identical to .custom-select */
+/* date-input — identical proportions/colors to custom-select */
 .date-input {
+    position: relative;
     width: 100%;
-    padding: 1.125em 1.5em;
+    height: var(--field-height);
+    padding: 0 3em 0 1.5em;
     border: 0.1em solid var(--bg-tertiary);
     border-radius: var(--border-radius-sm);
     font-size: 1em;
-    background: var(--bg-secondary);
+    line-height: 1.6;
+    background-color: var(--bg-secondary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23a0a8b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.5em center;
+    background-size: 1.15em;
     color: var(--text-primary);
     font-family: 'Inter', sans-serif;
-    line-height: 1.6;
     color-scheme: dark;
     -webkit-appearance: none;
     appearance: none;
@@ -119,20 +123,49 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
     transition: border-color 0.2s;
 }
 .date-input:focus { outline: none; border-color: var(--accent-blue); }
-.date-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; cursor: pointer; }
-.date-input:disabled { opacity: 0.4; cursor: not-allowed; }
+.date-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* hide native indicator but stretch it over input for click-to-open */
+.date-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.date-input::-webkit-datetime-edit,
+.date-input::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+}
+.date-input::-webkit-datetime-edit-text,
+.date-input::-webkit-datetime-edit-month-field,
+.date-input::-webkit-datetime-edit-day-field,
+.date-input::-webkit-datetime-edit-year-field {
+    color: var(--text-primary);
+    padding: 0;
+}
 
 /* ── base selects / inputs ── */
 .custom-select, .form-input {
     width: 100%;
-    padding: 1.125em 1.5em;
+    height: var(--field-height);
+    padding: 0 1.5em;
     border: 0.1em solid var(--bg-tertiary);
     border-radius: var(--border-radius-sm);
     font-size: 1em;
-    background: var(--bg-secondary);
+    line-height: 1.6;
+    background-color: var(--bg-secondary);
     color: var(--text-primary);
     font-family: 'Inter', sans-serif;
-    line-height: 1.6;
+}
+textarea.form-input {
+    height: auto;
+    padding: 1em 1.5em;
+    min-height: 4.5em;
+    resize: vertical;
 }
 .custom-select:focus, .form-input:focus { outline: none; border-color: var(--accent-blue); }
 .custom-select {
@@ -197,12 +230,12 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 .btn {
     border: none;
     border-radius: 100px;
-    padding: 1.125em 1.75em;
+    padding: 0 1.75em;
     font-size: 1em;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-    height: 3.75em;
+    height: var(--field-height);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -244,13 +277,20 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 #phone { padding-left: 5em !important; }
 
 @media (max-width: 767px) {
+    :root {
+        --field-height: 3.5em;
+        --card-pad: 0.75em;
+        --gap: 0.75em;
+    }
     .container { padding: 0.5em; }
     body { font-size: 14px; }
     .form-group { margin-bottom: 1em; }
     .subsection-title { font-size: 1.25em; margin-bottom: 0.75em; }
-    .btn { padding: 1.125em 1.5em; font-size: 1em; height: 3.5em; }
     .total-price { font-size: 2em; }
-    .custom-select, .form-input, .date-input { padding: 1em 1.25em; font-size: 1em; }
+    .custom-select, .date-input { padding: 0 2.75em 0 1.25em; background-position: right 1.25em center; }
+    .form-input { padding: 0 1.25em; }
+    textarea.form-input { padding: 0.875em 1.25em; }
+    #phone { padding-left: 4.5em !important; }
     .price-card { padding: 1.5em; }
     .buttons { margin-top: 1.5em; padding-top: 1.5em; flex-wrap: wrap; }
     .btn { flex: 1 1 calc(50% - 0.5em); min-width: 140px; }
@@ -264,10 +304,6 @@ body { background: transparent; font-family: 'Inter', sans-serif; color: var(--t
 
     .tabs { flex-wrap: wrap; padding: 0.5em; }
     .tab { flex: 1 1 calc(33.333% - 0.5em); min-width: 0; padding: 1.25em 0.75em; font-size: 0.95em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .form-row-two { gap: 0.5em; }
-    .lesson-card { padding: 0.75em; }
-    .lesson-row { gap: 0.5em; }
 }
 
 @media (max-width: 480px) {
