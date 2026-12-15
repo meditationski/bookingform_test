@@ -137,7 +137,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     initStep1();
     updatePrices();
+    // Показываем страницу и снимаем visibility с body (исправление пустого экрана)
     document.documentElement.style.visibility = 'visible';
+    document.body.style.visibility = 'visible';
 });
 
 // ============ HELPERS ============
@@ -364,7 +366,6 @@ async function renderTimeSlotsForDate(dateStr) {
         const availableSlots = await getAvailableTimeSlots(dateStr, state.sport, state.duration);
         const allSlots = state.getTimeSlots();
         const lesson = state.lessons[state.currentLessonIndex];
-        // Только свободные слоты — занятые не отображаем
         const freeSlots = allSlots.filter(slot => availableSlots.includes(slot));
         if (freeSlots.length === 0) {
             container.innerHTML = `<div class="loading-message">${T.ui['timeSlots.noSlots']}</div>`;
@@ -419,7 +420,6 @@ async function selectTime(time) {
     lesson.time = time;
     renderStep1DatesList();
     await renderTimeSlotsForDate(lesson.date);
-    // Auto-advance to next incomplete lesson
     const nextIncomplete = state.lessons.findIndex((l, i) => i > state.currentLessonIndex && (!l.date || !l.time));
     if (nextIncomplete !== -1) {
         setTimeout(() => selectLessonDay(nextIncomplete), 300);
