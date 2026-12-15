@@ -178,18 +178,6 @@ function getMinDate() {
 function getMaxDate() {
     return formatDateStr(state.bookingPeriod.endDate);
 }
-function getDurationBadge() {
-    if (state.sport === 'kids') {
-        if (state.duration === 'full') return CURRENT_LANG === 'ru' ? 'ПОЛНЫЙ' : 'FULL';
-        if (state.duration === 'half-lunch') return CURRENT_LANG === 'ru' ? 'С ОБЕДОМ' : 'W/ LUNCH';
-        if (state.duration === 'half-nolunch') return CURRENT_LANG === 'ru' ? 'БЕЗ ОБЕДА' : 'NO LUNCH';
-        return CURRENT_LANG === 'ru' ? 'ПОЛДНЯ' : 'HALF';
-    }
-    if (state.duration === '2') return CURRENT_LANG === 'ru' ? '2Ч' : '2H';
-    if (state.duration === '3') return CURRENT_LANG === 'ru' ? '3Ч' : '3H';
-    if (state.duration === 'full') return CURRENT_LANG === 'ru' ? 'ДЕНЬ' : 'DAY';
-    return '';
-}
 
 // ============ STEP 1 ============
 function initStep1() {
@@ -294,20 +282,19 @@ function allLessonsComplete() {
     return state.lessons.length > 0 && state.lessons.every(l => l.date && l.time);
 }
 
-// ============ LESSONS STACK (each lesson = own date+time block) ============
+// ============ LESSON CARDS ============
 function renderLessonsStack() {
     const stack = document.getElementById('lessonsStack');
     if (!stack) return;
     stack.innerHTML = '';
 
     state.lessons.forEach((lesson, idx) => {
-        const block = document.createElement('div');
-        block.className = 'lesson-block';
-        block.dataset.lessonIndex = String(idx);
+        const card = document.createElement('div');
+        card.className = 'lesson-card';
+        card.dataset.lessonIndex = String(idx);
 
-        // header
         const header = document.createElement('div');
-        header.className = 'lesson-block-header';
+        header.className = 'lesson-card-header';
 
         const num = document.createElement('div');
         num.className = 'lesson-num';
@@ -323,9 +310,8 @@ function renderLessonsStack() {
                 : '';
         header.appendChild(done);
 
-        block.appendChild(header);
+        card.appendChild(header);
 
-        // date input
         const dateInput = document.createElement('input');
         dateInput.type = 'date';
         dateInput.className = 'date-input';
@@ -335,27 +321,25 @@ function renderLessonsStack() {
         dateInput.addEventListener('change', (e) => {
             onLessonDateChange(idx, e.target.value);
         });
-        block.appendChild(dateInput);
+        card.appendChild(dateInput);
 
-        // slots container
-        const slotsEl = document.createElement('div');
-        slotsEl.className = 'time-slots-compact';
-        slotsEl.id = `timeSlots_${idx}`;
-        block.appendChild(slotsEl);
+        const timeWrap = document.createElement('div');
+        timeWrap.className = 'time-select-wrap';
+        timeWrap.id = `timeWrap_${idx}`;
+        card.appendChild(timeWrap);
 
-        stack.appendChild(block);
+        stack.appendChild(card);
 
-        // async fill slots
-        renderSlotsInto(slotsEl, idx);
+        renderSlotsInto(timeWrap, idx);
     });
 }
 
 function updateLessonHeader(idx) {
     const lesson = state.lessons[idx];
     if (!lesson) return;
-    const block = document.querySelector(`.lesson-block[data-lesson-index="${idx}"]`);
-    if (!block) return;
-    const done = block.querySelector('.lesson-done');
+    const card = document.querySelector(`.lesson-card[data-lesson-index="${idx}"]`);
+    if (!card) return;
+    const done = card.querySelector('.lesson-done');
     if (!done) return;
     done.textContent = lesson.date && lesson.time
         ? `${formatDateShort(lesson.date)} ${lesson.time}`
@@ -372,8 +356,8 @@ function onLessonDateChange(idx, dateStr) {
         lesson.date = null;
         lesson.time = null;
         updateLessonHeader(idx);
-        const slotsEl = document.getElementById(`timeSlots_${idx}`);
-        if (slotsEl) renderSlotsInto(slotsEl, idx);
+        const wrap = document.getElementById(`timeWrap_${idx}`);
+        if (wrap) renderSlotsInto(wrap, idx);
         return;
     }
 
@@ -381,9 +365,9 @@ function onLessonDateChange(idx, dateStr) {
     const max = getMaxDate();
     if (dateStr < min || dateStr > max) {
         alert(T.ui['date.error']);
-        const block = document.querySelector(`.lesson-block[data-lesson-index="${idx}"]`);
-        if (block) {
-            const di = block.querySelector('.date-input');
+        const card = document.querySelector(`.lesson-card[data-lesson-index="${idx}"]`);
+        if (card) {
+            const di = card.querySelector('.date-input');
             if (di) di.value = lesson.date || '';
         }
         return;
@@ -393,25 +377,35 @@ function onLessonDateChange(idx, dateStr) {
     lesson.time = null;
     updateLessonHeader(idx);
 
-    const slotsEl = document.getElementById(`timeSlots_${idx}`);
-    if (slotsEl) renderSlotsInto(slotsEl, idx);
+    const wrap = document.getElementById(`timeWrap_${idx}`);
+    if (wrap) renderSlotsInto(wrap, idx);
 
     state.lessons.forEach((l, i) => {
         if (i !== idx && l.date === dateStr) {
-            const el = document.getElementById(`timeSlots_${i}`);
+            const el = document.getElementById(`timeWrap_${i}`);
             if (el) renderSlotsInto(el, i);
         }
     });
 }
 
-async function renderSlotsInto(container, idx) {
+async function renderSlotsInto(wrap, idx) {
+    wrap.innerHTML = '';
+
+    const select = document.createElement('select');
+    select.className = 'custom-select';
+    select.id = `timeSelect_${idx}`;
+    wrap.appendChild(select);
+
     const lesson = state.lessons[idx];
+
     if (!lesson || !lesson.date) {
-        container.innerHTML = `<div class="loading-message">${T.ui['timeSlots.selectDate']}</div>`;
+        select.innerHTML = `<option value="">${T.ui['timeSlots.selectDate']}</option>`;
+        select.disabled = true;
         return;
     }
 
-    container.innerHTML = `<div class="loading-message"><div class="loading-spinner-small"></div><div>${T.ui['timeSlots.loading']}</div></div>`;
+    select.innerHTML = `<option value="">${T.ui['timeSlots.loading']}</option>`;
+    select.disabled = true;
 
     try {
         const available = await getAvailableTimeSlots(lesson.date, state.sport, state.duration);
@@ -419,43 +413,35 @@ async function renderSlotsInto(container, idx) {
         const freeSlots = allSlots.filter(s => available.includes(s));
 
         if (freeSlots.length === 0) {
-            container.innerHTML = `<div class="loading-message">${T.ui['timeSlots.noSlots']}</div>`;
+            select.innerHTML = `<option value="">${T.ui['timeSlots.noSlots']}</option>`;
+            select.disabled = true;
             return;
         }
 
-        container.innerHTML = '';
-        const badgeText = getDurationBadge();
+        const optsHtml = freeSlots.map(time => {
+            const conflict = !isTimeSlotAvailableForLesson(time, idx);
+            return `<option value="${time}"${conflict ? ' disabled' : ''}>${time}</option>`;
+        }).join('');
 
-        freeSlots.forEach(time => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'time-slot';
+        select.innerHTML = `<option value="">${T.ui['timeSlots.selectTime']}</option>` + optsHtml;
+        select.disabled = false;
 
-            const timeEl = document.createElement('span');
-            timeEl.className = 'time-slot-time';
-            timeEl.textContent = time;
-            btn.appendChild(timeEl);
-
-            if (badgeText) {
-                const badgeEl = document.createElement('span');
-                badgeEl.className = 'time-slot-badge';
-                badgeEl.textContent = badgeText;
-                btn.appendChild(badgeEl);
+        if (lesson.time) {
+            if (freeSlots.includes(lesson.time) && isTimeSlotAvailableForLesson(lesson.time, idx)) {
+                select.value = lesson.time;
+            } else {
+                lesson.time = null;
+                updateLessonHeader(idx);
             }
+        }
 
-            if (!isTimeSlotAvailableForLesson(time, idx)) {
-                btn.classList.add('disabled');
-                btn.disabled = true;
-            }
-            if (lesson.time === time) btn.classList.add('selected');
-            if (!btn.disabled) {
-                btn.addEventListener('click', () => selectTimeForLesson(idx, time));
-            }
-            container.appendChild(btn);
+        select.addEventListener('change', (e) => {
+            selectTimeForLesson(idx, e.target.value);
         });
     } catch (e) {
         console.error('Error loading slots:', e);
-        container.innerHTML = `<div class="loading-message">${T.ui['timeSlots.error']}</div>`;
+        select.innerHTML = `<option value="">${T.ui['timeSlots.error']}</option>`;
+        select.disabled = true;
     }
 }
 
@@ -483,21 +469,28 @@ function isTimeSlotAvailableForLesson(time, lessonIdx) {
 async function selectTimeForLesson(idx, time) {
     const lesson = state.lessons[idx];
     if (!lesson || !lesson.date) return;
+
+    if (!time) {
+        lesson.time = null;
+        updateLessonHeader(idx);
+        return;
+    }
+
     const isAvailable = await checkTimeSlotAvailability(lesson.date, state.sport, state.duration, time);
     if (!isAvailable) {
         alert(T.alerts.slotUnavailable);
+        const select = document.getElementById(`timeSelect_${idx}`);
+        if (select) select.value = lesson.time || '';
         return;
     }
+
     lesson.time = time;
     updateLessonHeader(idx);
 
-    const slotsEl = document.getElementById(`timeSlots_${idx}`);
-    if (slotsEl) renderSlotsInto(slotsEl, idx);
-
     state.lessons.forEach((l, i) => {
         if (i !== idx && l.date === lesson.date) {
-            const el = document.getElementById(`timeSlots_${i}`);
-            if (el) renderSlotsInto(el, i);
+            const wrap = document.getElementById(`timeWrap_${i}`);
+            if (wrap) renderSlotsInto(wrap, i);
         }
     });
 }

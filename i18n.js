@@ -38,10 +38,11 @@ const I18N = {
       'payment.processing.message': 'Пожалуйста, подождите, пока мы обрабатываем ваш платеж.',
       'success.title': 'Бронирование подтверждено!',
       'success.message': 'Спасибо за бронирование! Ваше занятие запланировано! Будем рады видеть вас на склоне!',
-      'timeSlots.loading': 'Проверка доступных временных слотов...',
+      'timeSlots.loading': 'Загрузка времени...',
       'timeSlots.noSlots': 'Нет свободных слотов на эту дату',
       'timeSlots.error': 'Не удалось загрузить слоты',
       'timeSlots.selectDate': 'Сначала выберите дату',
+      'timeSlots.selectTime': 'Выберите время',
       'date.error': 'Дата вне периода бронирования'
     },
 
@@ -206,10 +207,11 @@ const I18N = {
       'payment.processing.message': 'Please wait while we process your payment.',
       'success.title': 'Booking Confirmed!',
       'success.message': "Thank you for your booking! Your lesson has been scheduled! We're excited to see you on the slopes!",
-      'timeSlots.loading': 'Checking available time slots...',
+      'timeSlots.loading': 'Loading times...',
       'timeSlots.noSlots': 'No available slots for this date',
       'timeSlots.error': 'Failed to load time slots',
       'timeSlots.selectDate': 'Select a date first',
+      'timeSlots.selectTime': 'Select time',
       'date.error': 'Date is outside the booking period'
     },
 
